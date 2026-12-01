@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مباشر آبار الشقايا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111315);--card:light-dark(#ffffff,#1a1d20);--ink:light-dark(#16181a,#eef0f2);
+--mut:light-dark(#6b7177,#9aa1a8);--line:light-dark(#e7e9ec,#2a2e33);--deep:light-dark(#16181a,#eef0f2);
+--on:#1f9d55;--off:#d64545;--sb:#e0a100;--onbg:light-dark(#e3f6eb,#173826);--offbg:light-dark(#fbe7e7,#3a1c1c);--sbbg:light-dark(#fff4d6,#3a3115)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Tajawal,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+header{background:var(--bg);color:var(--ink);padding:16px max(4vw,14px) 12px;position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,5vw,32px);font-weight:800;line-height:1.15}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.live i{width:9px;height:9px;border-radius:50%;background:#9aa}
+.live.ok i{background:#4ade80;box-shadow:0 0 0 0 #4ade80;animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px transparent}}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tot button{border:2px solid transparent;border-radius:14px;padding:8px 12px;text-align:start;cursor:pointer;min-height:64px}.tot [data-t=on]{background:var(--onbg);color:var(--on)}.tot [data-t=off]{background:var(--offbg);color:var(--off)}.tot [data-t=sb]{background:var(--sbbg);color:#a87800}.tot button.sel{border-color:currentColor}
+.tot b{display:block;font-size:28px;line-height:1.1}.tot small{font-size:13px;font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+.d-on{background:var(--on)}.d-off{background:var(--off)}.d-sb{background:var(--sb)}
+main{max-width:900px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.login{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+body.locked .tot,body.locked .tabs,body.locked .filters,body.locked .grid,body.locked .live{display:none}
+body.locked .login{flex-direction:column;max-width:360px;margin:10vh auto;padding:28px 20px;text-align:center}
+body.locked .login input{width:100%}body.locked .login .btn{width:100%}
+.login input{width:130px;font-size:22px;letter-spacing:6px;text-align:center;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);direction:ltr;min-height:48px}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:48px;font-weight:700;cursor:pointer;background:var(--deep);color:var(--bg)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.err{color:var(--off);font-size:14px;width:100%}
+.who{font-weight:700}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:1 1 0;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 14px;min-height:56px;cursor:pointer;text-align:center}
+.tabs button.on{background:var(--deep);border-color:var(--deep);color:var(--bg)}
+.tabs small{display:block;font-size:12px;opacity:.85;white-space:nowrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.filters button.on{border-color:var(--ink);font-weight:700}
+.grid{display:flex;flex-direction:column;gap:10px}
+.grp{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.gh{font-weight:800;font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.gh small{font-size:13px;font-weight:500;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.w{border:0;border-radius:12px;padding:0 12px;min-height:46px;min-width:62px;cursor:pointer;font-size:18px;font-weight:800;color:#fff;white-space:nowrap;position:relative}
+.w.on{background:var(--on)}.w.off{background:var(--off)}.w.sb{background:var(--sb);color:#222}
+.w .nt{position:absolute;top:-6px;left:-4px;font-size:13px}
+.empty{color:var(--mut);padding:20px;text-align:center}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 4px;font-size:24px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.choices button{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:64px;font-weight:700;cursor:pointer}
+.choices button[data-s=on].sel{background:var(--on);border-color:var(--on);color:#fff}
+.choices button[data-s=off].sel{background:var(--off);border-color:var(--off);color:#fff}
+.choices button[data-s=sb].sel{background:var(--sb);border-color:var(--sb);color:#222}
+textarea{width:100%;min-height:70px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;resize:vertical}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1}
+.ro{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sb);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.live.ok i{animation:none}}
+</style>
+</head>
+<body class="locked">
+<header>
+  <div class="row"><h1>مباشر آبار الشقايا</h1><span class="live" id="live"><i></i><span id="liveTxt">جاري الاتصال…</span></span></div>
+  <div class="tot">
+    <button data-t="on"><small><span class="dot d-on"></span>يعمل</small><b id="tOn">0</b></button>
+    <button data-t="sb"><small><span class="dot d-sb"></span>ستاند باي</small><b id="tSb">0</b></button>
+    <button data-t="off"><small><span class="dot d-off"></span>لا يعمل</small><b id="tOff">0</b></button>
+  </div>
+</header>
+<main>
+  <div class="login" id="login"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true">
+  <h2 id="sTitle"></h2><div class="meta" id="sMeta"></div>
+  <div id="sBody"></div>
+</div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAQzSJMQ1kZHrVy9SX6oIVTaAl_b_JuCGs",
+  authDomain: "shqaya-wells.firebaseapp.com",
+  projectId: "shqaya-wells",
+  storageBucket: "shqaya-wells.firebasestorage.app",
+  messagingSenderId: "409531482366",
+  appId: "1:409531482366:web:69dae9cf38a98feffca5af"
+});
+const auth = getAuth(app), db = getFirestore(app);
+
+const STAFF = {
+  'u01@shqaya.app':'صالح الكندري','u02@shqaya.app':'عبدالله القلاف','u03@shqaya.app':'يوسف الشمري',
+  'u04@shqaya.app':'يوسف الذكرالله','u05@shqaya.app':'مشاري الشمري','u06@shqaya.app':'ابراهيم العنزي',
+  'u07@shqaya.app':'حيدر القلاف','u08@shqaya.app':'بدر المطيري','u09@shqaya.app':'مشعل الشطي',
+  'u10@shqaya.app':'مشاري الفضلي','u11@shqaya.app':'رامداس'
+};
+const F = [
+  {k:'A',n:'A',w:[1,2,3,4,5,6,7,8,9,10,12,13]},
+  {k:'B',n:'B',w:[15,26,27,35,36,44,45,101,102,103,104,113,114,115,116,117]},
+  {k:'C',n:'C',w:[1,2,4,10,11,12,13,14,19,20,21,22,28,29,30,31,32,37,38,39,40,41,105,106,108,109,110,111,112]},
+  {k:'D',n:'D',w:[1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]},
+  {k:'E',n:'E',w:[1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,29,30]}
+];
+const LBL = {on:'يعمل',off:'لا يعمل',sb:'ستاند باي'};
+const G = [{k:'ALL',l:'كل الحقول',f:['A','B','C','D','E']},{k:'M',l:'الصبح',f:['A','B']},{k:'N',l:'العصر',f:['C','D']},{k:'L',l:'الليل',f:['E']}];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+let data = {}, user = null, cur = 'ALL', filt = 'on', editing = null, pick = null;
+
+const st = id => data[id]?.status || 'off';
+const when = ts => {
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts), m = Math.round((Date.now()-d)/60000);
+  if (m < 1) return 'الحين';
+  if (m < 60) return 'قبل ' + m + ' د';
+  if (m < 1440) return 'قبل ' + Math.round(m/60) + ' س';
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'});
+};
+const full = ts => ts ? (ts.toDate ? ts.toDate() : new Date(ts)).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const count = f => { const c={on:0,off:0,sb:0}; f.w.forEach(n=>c[st(f.k+'-'+n)]++); return c; };
+
+function render(){
+  const T={on:0,off:0,sb:0};
+  F.forEach(f=>{const c=count(f);T.on+=c.on;T.off+=c.off;T.sb+=c.sb});
+  $('tOn').textContent=T.on;$('tOff').textContent=T.off;$('tSb').textContent=T.sb;
+  document.querySelectorAll('.tot button').forEach(b=>b.classList.toggle('sel',cur==='ALL'&&filt===b.dataset.t));
+  $('tabs').innerHTML = G.map(g=>`<button data-f="${g.k}" class="${cur===g.k?'on':''}">${g.l}<small dir="ltr">${g.f.join(' ')}</small></button>`).join('');
+  const g = G.find(x=>x.k===cur) || G[0];
+  const fs = F.filter(x=>g.f.includes(x.k));
+  const c = {on:0,off:0,sb:0}; fs.forEach(f=>{const k=count(f);c.on+=k.on;c.off+=k.off;c.sb+=k.sb});
+  const total = fs.reduce((a,f)=>a+f.w.length,0);
+  $('filters').innerHTML = [['all','الكل ('+total+')'],['on','يعمل ('+c.on+')'],['sb','ستاند باي ('+c.sb+')'],['off','لا يعمل ('+c.off+')']]
+    .map(([k,l])=>`<button data-x="${k}" class="${filt===k?'on':''}">${l}</button>`).join('');
+  const list = fs.flatMap(f=>f.w.map(n=>[f,n])).filter(([f,n])=>filt==='all'||st(f.k+'-'+n)===filt);
+  $('grid').innerHTML = list.length ? fs.map(f=>{
+    const items=list.filter(([g])=>g===f); if(!items.length) return '';
+    return `<div class="grp"><div class="gh">حقل ${f.n}<small>${items.length} بئر</small></div><div class="chips">${items.map(([,n])=>{
+      const id=f.k+'-'+n, d=data[id]||{}, s=st(id);
+      return `<button class="w ${s}" data-id="${id}" dir="ltr" aria-label="بئر ${n} ${f.n} ${LBL[s]}">${n} ${f.n}${d.note?'<span class="nt">📝</span>':''}</button>`;
+    }).join('')}</div></div>`;
+  }).join('') : '<div class="empty">ما فيه آبار بهالحالة</div>';
+}
+
+function renderLogin(msg=''){
+  if (user) {
+    $('login').innerHTML = `<span>مسجّل باسم: <span class="who">${esc(STAFF[user.email]||'')}</span></span><button class="btn ghost" id="out">خروج</button>`;
+    $('out').onclick = () => signOut(auth);
+  } else {
+    $('login').innerHTML = `<b style="font-size:20px">اكتب رقمك السري للدخول</b><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرقم السري"><button class="btn" id="go">دخول</button>${msg?`<div class="err">${msg}</div>`:''}`;
+    const go = () => login($('pin').value.trim());
+    $('go').onclick = go;
+    $('pin').onkeydown = e => { if (e.key==='Enter') go(); };
+  }
+}
+
+async function login(pin){
+  if (!/^\d{4}$/.test(pin)) return renderLogin('الرقم لازم يكون ٤ أرقام');
+  $('go').disabled = true; $('go').textContent = 'لحظة…';
+  let order = Object.keys(STAFF);
+  try { const last = localStorage.getItem('trk-u'); if (last) order = [last, ...order.filter(e=>e!==last)]; } catch(e) {}
+  for (const email of order) {
+    try { await signInWithEmailAndPassword(auth, email, pin+'00'); try{localStorage.setItem('trk-u',email)}catch(e){} return; }
+    catch(e) { if (e.code==='auth/too-many-requests') return renderLogin('محاولات كثيرة، انتظر شوي وجرب مرة ثانية'); if (e.code==='auth/network-request-failed') return renderLogin('ما فيه اتصال بالإنترنت'); }
+  }
+  renderLogin('الرقم السري غلط');
+}
+
+function openSheet(id){
+  editing = id; const [k,n] = id.split('-'), f = F.find(x=>x.k===k), d = data[id]||{};
+  pick = st(id);
+  $('sTitle').textContent = `بئر ${n} · حقل ${f.n}`;
+  $('sMeta').textContent = d.by ? `آخر تحديث: ${d.by} · ${full(d.at)}` : 'ما تم تحديثه للحين';
+  if (user) {
+    $('sBody').innerHTML = `<div class="choices">${['on','sb','off'].map(s=>`<button data-s="${s}" class="${pick===s?'sel':''}">${LBL[s]}</button>`).join('')}</div>
+      <label for="note" style="font-size:14px;color:var(--mut)">ملاحظة</label><textarea id="note" maxlength="300"></textarea>
+      <div class="err" id="sErr"></div>
+      <div class="acts"><button class="btn" id="save">حفظ</button><button class="btn ghost" id="cancel">إلغاء</button></div>`;
+    $('note').value = d.note || '';
+    $('sBody').querySelector('.choices').onclick = e => { const b=e.target.closest('[data-s]'); if(!b) return; pick=b.dataset.s; $('sBody').querySelectorAll('.choices button').forEach(x=>x.classList.toggle('sel',x===b)); };
+    $('save').onclick = save;
+  } else {
+    $('sBody').innerHTML = `<div class="ro"><b>الحالة:</b> ${LBL[st(id)]}</div>${d.note?`<div class="ro"><b>ملاحظة:</b> ${esc(d.note)}</div>`:''}
+      <p class="meta">للتعديل اكتب رقمك السري فوق.</p><div class="acts"><button class="btn ghost" id="cancel">إغلاق</button></div>`;
+  }
+  $('cancel').onclick = close;
+  $('sheet').classList.add('open');
+}
+const close = () => { $('sheet').classList.remove('open'); editing = null; };
+
+async function save(){
+  const b=$('save'); b.disabled=true; b.textContent='جاري الحفظ…';
+  try {
+    await setDoc(doc(db,'wells',editing), {status:pick, note:$('note').value.trim().slice(0,300), by:STAFF[user.email], at:serverTimestamp()});
+    close();
+  } catch(e) { $('sErr').textContent = e.code==='permission-denied' ? 'ما عندك صلاحية تعدّل' : 'صار خطأ، جرب مرة ثانية'; b.disabled=false; b.textContent='حفظ'; }
+}
+
+$('tabs').onclick = e => { const b=e.target.closest('[data-f]'); if(!b) return; cur=b.dataset.f; filt='all'; render(); };
+document.querySelector('.tot').onclick = e => { const b=e.target.closest('[data-t]'); if(!b) return; cur='ALL'; filt=b.dataset.t; render(); $('tabs').scrollIntoView({behavior:'smooth',block:'start'}); };
+$('filters').onclick = e => { const b=e.target.closest('[data-x]'); if(!b) return; filt=b.dataset.x; render(); };
+$('grid').onclick = e => { const b=e.target.closest('[data-id]'); if(b) openSheet(b.dataset.id); };
+$('sheet').onclick = e => { if (e.target.id==='sheet') close(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') close(); });
+
+let unsub = null;
+onAuthStateChanged(auth, u => {
+  user = (u && STAFF[u.email]) ? u : null;
+  document.body.classList.toggle('locked', !user);
+  renderLogin();
+  if (user && !unsub) {
+    $('liveTxt').textContent = 'جاري الاتصال…';
+    unsub = onSnapshot(collection(db,'wells'), snap => {
+      data = {}; snap.forEach(d => data[d.id] = d.data());
+      $('live').classList.add('ok'); $('liveTxt').textContent = 'مباشر';
+      render();
+    }, err => { $('live').classList.remove('ok'); $('liveTxt').textContent = 'انقطع الاتصال'; });
+  }
+  if (!user) { if (unsub) { unsub(); unsub = null; } data = {}; close(); $('live').classList.remove('ok'); }
+  render();
+});
+
+
+setInterval(render, 60000);
+render(); renderLogin();
+</script>
+</body>
+</html>
